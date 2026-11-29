@@ -19,6 +19,8 @@ public:
     Scope(const Scope&) = delete;
     Scope& operator=(const Scope&) = delete;
 
+    void clear();
+
     bool is_global() const {
         return m_parent == nullptr;
     }

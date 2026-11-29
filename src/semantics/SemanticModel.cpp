@@ -1,5 +1,13 @@
 #include "SemanticModel.hpp"
 
+void SemanticModel::clear() {
+    m_expr_types.clear();
+    m_var_bindings.clear();
+    m_routine_bindings.clear();
+    m_conversions.clear();
+    m_global_scope.clear();
+}
+
 void SemanticModel::set_type(const Expression* expr, TypeRef type) {
     if (expr) {
         m_expr_types[expr] = std::move(type);
