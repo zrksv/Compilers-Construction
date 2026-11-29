@@ -4,6 +4,8 @@ routine foo() : integer is
 end
 
 routine demo() : integer is
-    var dead_var is foo()
+    var dead_var is 123
     return 1
 end
+
+routine main() : integer => demo()

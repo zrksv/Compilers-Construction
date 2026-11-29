@@ -1,6 +1,9 @@
 import fs from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
-const [wasmPath, exportName, resultKind, resultPath, ...encodedArgs] = process.argv.slice(2);
+const runnerArgs = process.argv.slice(2);
+const timeout = runnerArgs[0]?.startsWith('--timeout=') ? Number(runnerArgs.shift().slice('--timeout='.length)) : 0;
+const [wasmPath, exportName, resultKind, resultPath, ...encodedArgs] = runnerArgs;
 const output = [];
 let reportedTrap;
 
@@ -36,10 +39,6 @@ const imports = {
 };
 
 try {
-  reportedTrap = undefined;
-  const { instance } = await WebAssembly.instantiate(fs.readFileSync(wasmPath), imports);
-  const fn = instance.exports[exportName];
-  if (typeof fn !== 'function') throw new Error(`WASM export '${exportName}' is missing`);
   const args = encodedArgs.map((arg) => {
     const colon = arg.indexOf(':');
     const tag = arg.slice(0, colon), raw = arg.slice(colon + 1);
@@ -47,8 +46,16 @@ try {
     if (tag === 'f64') return raw === 'NaN' ? NaN : raw === 'Infinity' ? Infinity : raw === '-Infinity' ? -Infinity : Number(raw);
     throw new Error(`invalid runner argument '${arg}'`);
   });
-  reportedTrap = undefined;
-  const value = fn(...args);
+  const module = new WebAssembly.Module(fs.readFileSync(wasmPath));
+  const run = () => {
+    reportedTrap = undefined;
+    const instance = new WebAssembly.Instance(module, imports);
+    const fn = instance.exports[exportName];
+    if (typeof fn !== 'function') throw new Error(`WASM export '${exportName}' is missing`);
+    reportedTrap = undefined;
+    return fn(...args);
+  };
+  const value = timeout > 0 ? runInNewContext('run()', { run }, { timeout }) : run();
   let serialized = '';
   if (resultKind === 'i32') serialized = String(value | 0);
   else if (resultKind === 'bool') serialized = (value | 0) === 0 ? 'false' : 'true';

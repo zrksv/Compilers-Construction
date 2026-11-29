@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -26,4 +27,4 @@ std::string validate_wasm_arguments(const RoutineSymbol& routine, const std::vec
 // a start-function failure can report a position before an instance is returned.
 // The reporter must not write to the source program's stdout.
 WasmExecutionResult execute_wasm(std::string_view wat, const RoutineSymbol& routine,
-    const std::vector<std::string>& arguments);
+    const std::vector<std::string>& arguments, std::chrono::milliseconds execution_timeout = {});
