@@ -552,7 +552,8 @@ std::string validate_wasm_arguments(
 
 WasmExecutionResult execute_wasm(std::string_view wat,
                                  const RoutineSymbol &routine,
-                                 const std::vector<std::string> &arguments) {
+                                 const std::vector<std::string> &arguments,
+                                 std::chrono::milliseconds execution_timeout) {
   WasmExecutionResult result{1, std::monostate{}, {}, {}};
   try {
     const auto result_kind = kind(routine.return_type);
@@ -630,9 +631,11 @@ WasmExecutionResult execute_wasm(std::string_view wat,
                                     ? std::string{}
                                     : ": " + validated.stderr_text));
 
-    std::vector<std::string> runner_args{node,        IMP_WASM_RUNNER_PATH,
-                                         wasm_utf8,   routine.name,
-                                         result_kind, result_utf8};
+    std::vector<std::string> runner_args{node, IMP_WASM_RUNNER_PATH};
+    if (execution_timeout.count() > 0) {
+      runner_args.push_back("--timeout=" + std::to_string(execution_timeout.count()));
+    }
+    runner_args.insert(runner_args.end(), {wasm_utf8, routine.name, result_kind, result_utf8});
     runner_args.insert(runner_args.end(), encoded_arguments.begin(),
                        encoded_arguments.end());
     const auto execution = run_required_process(runner_args, tool_out, tool_err);

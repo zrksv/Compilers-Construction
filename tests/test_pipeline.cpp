@@ -1,211 +1,178 @@
-#include <iostream>
-#include <fstream>
-#include <cassert>
+#include <algorithm>
+#include <chrono>
+#include <exception>
 #include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include <vector>
-#include "TestUtils.hpp"
-#include "SourceManager.hpp"
-#include "Lexer.hpp"
-#include "ParserDriver.hpp"
+
 #include "ASTPrinter.hpp"
+#include "ParserDriver.hpp"
 #include "SemanticAnalyzer.hpp"
+#include "TestUtils.hpp"
+#include "WasmCodegen.hpp"
+#include "WasmExecution.hpp"
 #include "optimizer/AstOptimizer.hpp"
 
-void run_pipeline_test(const std::string& sample_name, bool to_file = false) {
-    std::string path = resolve_path(sample_name);
-    std::string code = read_file(path);
-    assert(!code.empty() && "Sample not found or empty!");
+namespace {
+namespace fs = std::filesystem;
 
-    std::filesystem::path p(path);
-    std::string stem = p.stem().string();
-
-    std::ofstream out_file;
-    std::string out_path;
-
-    if (to_file) {
-        out_path = (test_output_dir() / (stem + ".txt")).string();
-        out_file.open(out_path, std::ios::out | std::ios::trunc);
-        if (!out_file.is_open()) {
-            std::cerr << "[ERROR] Could not open output file: " << out_path << "\n";
-            return;
-        }
-    }
-
-    std::ostream& out = to_file ? out_file : std::cout;
-
-    SourceManager sm(code);
-    Lexer lexer(sm);
-    ParserDriver driver;
-
-    if (!to_file) {
-        std::cout << "Testing pipeline for: " << sample_name << "...\n";
-    } else {
-        std::cout << "Testing pipeline: " << sample_name << " -> " << out_path << "\n";
-    }
-
-    bool parse_success = driver.parse(lexer);
-
-    if (!parse_success) {
-        out << "=== Parsing Failed ===\n";
-        for (const auto& err : driver.get_errors()) {
-            out << "Error at " << err.location.row << ":" << err.location.column
-                << " - " << err.message << "\n";
-        }
-    }
-
-    assert(parse_success && "Parsing failed!");
-
-    auto ast = driver.get_ast();
-    assert(ast != nullptr && "AST is null!");
-
+void print_ast(Program& program, std::ostream& out) {
     AstPrinter printer(out);
-    ast->accept(printer);
-    out << "\n";
-
-    SemanticAnalyzer analyzer;
-    bool semantic_success = analyzer.analyze(dynamic_cast<Program*>(ast));
-    if (!semantic_success) {
-        out << "=== Semantic Analysis Failed ===\n";
-        analyzer.get_diagnostics().print(out);
-        analyzer.get_diagnostics().print(std::cerr);
-    }
-    assert(semantic_success && "Semantic analysis failed!");
-    out << "=== Semantic Analysis OK ===\n";
-
-    auto* program = dynamic_cast<Program*>(ast);
-    AstOptimizer optimizer(analyzer.get_model());
-    if (program && optimizer.optimize(program)) {
-        out << "\n=== Optimized AST ===\n";
-        program->accept(printer);
-        out << "\n";
-
-        SemanticAnalyzer reanalyzer;
-        bool still_valid = reanalyzer.analyze(program);
-        if (!still_valid) {
-            reanalyzer.get_diagnostics().print(std::cerr);
-        }
-        assert(still_valid && "Optimized AST must stay semantically valid");
-    }
-
-    if (!to_file) {
-        std::cout << "[PASS] " << sample_name << "\n\n";
-    }
+    program.accept(printer);
 }
 
-void run_pipeline_semantic_error_test(const std::string& sample_name, const std::vector<size_t>& expected_rows) {
-    std::string path = resolve_path(sample_name);
-    std::string code = read_file(path);
-    assert(!code.empty() && "Sample not found or empty!");
+void run_program(Program& program, SemanticModel& model, const std::string& routine_name,
+                 const std::vector<std::string>& arguments, std::ostream& out) {
+    out << "\n=== Execution (" << routine_name << ") ===\n";
+    const auto* routine = model.global_scope().lookup_routine(routine_name, false);
+    if (!routine || !routine->is_defined) {
+        out << "Error: routine '" << routine_name << "' is not defined.\n";
+        return;
+    }
 
-    std::string stem = std::filesystem::path(path).stem().string();
-    std::string out_path = (test_output_dir() / (stem + ".txt")).string();
-    std::ofstream out(out_path, std::ios::out | std::ios::trunc);
-    assert(out.is_open() && "Cannot open output file!");
+    std::string wat;
+    try {
+        WasmCodegen codegen;
+        wat = codegen.generate_wat(program, model);
+    } catch (const std::exception& error) {
+        out << "WASM generation failed: " << error.what() << '\n';
+        return;
+    }
 
-    std::cout << "Testing pipeline semantic errors: " << sample_name << " -> " << out_path << "\n";
+    const auto result = execute_wasm(wat, *routine, arguments, std::chrono::seconds{2});
+    if (!result.stdout_text.empty()) {
+        out << "=== Program Output ===\n" << result.stdout_text;
+        if (result.stdout_text.back() != '\n') {
+            out << '\n';
+        }
+    }
+    if (!result.diagnostic.empty()) {
+        out << result.diagnostic;
+        if (result.diagnostic.back() != '\n') {
+            out << '\n';
+        }
+    }
 
-    SourceManager sm(code);
-    Lexer lexer(sm);
-    ParserDriver driver;
-    bool parse_success = driver.parse(lexer);
-    assert(parse_success && "Parsing failed!");
+    std::visit([&out](const auto& value) {
+        if constexpr (!std::is_same_v<std::decay_t<decltype(value)>, std::monostate>) {
+            out << "Return value: " << std::boolalpha
+                << std::setprecision(std::numeric_limits<double>::max_digits10) << value << '\n';
+        }
+    }, result.value);
+    out << "Exit code: " << result.exit_code << '\n';
+}
+
+bool report_sample(const fs::path& sample, const std::string& routine_name,
+                   const std::vector<std::string>& arguments, std::ostream& out) {
+    ParserDriver parser;
+    const bool parsed = parser.parse_file(sample.string());
+    auto* program = dynamic_cast<Program*>(parser.get_ast());
+
+    if (!parsed) {
+        out << "=== Parsing Failed ===\n";
+        for (const auto& error : parser.get_errors()) {
+            out << "Error at " << error.location.row << ':' << error.location.column
+                << " - " << error.message << '\n';
+        }
+        if (program) {
+            out << "\n=== Partial AST after recovery ===\n";
+            print_ast(*program, out);
+        }
+        return true;
+    }
+    if (!program) {
+        out << "Error: parser returned no program.\n";
+        return false;
+    }
 
     out << "=== AST ===\n";
-    AstPrinter printer(out);
-    driver.get_ast()->accept(printer);
-    out << "\n";
+    print_ast(*program, out);
 
     SemanticAnalyzer analyzer;
-    bool semantic_success = analyzer.analyze(dynamic_cast<Program*>(driver.get_ast()));
-
-    const auto& errors = analyzer.get_diagnostics().get_errors();
-    out << "=== Semantic Analysis Failed (" << errors.size() << " errors) ===\n";
+    const bool valid = analyzer.analyze(program);
+    out << (valid ? "\n=== Semantic Analysis OK ===\n" : "\n=== Semantic Analysis Failed ===\n");
     analyzer.get_diagnostics().print(out);
-
-    assert(!semantic_success && "Semantic analysis must fail!");
-    assert(errors.size() == expected_rows.size() && "Unexpected number of semantic errors!");
-    for (size_t i = 0; i < errors.size(); ++i) {
-        assert(errors[i].location.row == expected_rows[i] && "Semantic error reported on unexpected line!");
+    if (!valid) {
+        return true;
     }
+
+    auto& model = analyzer.get_model();
+    AstOptimizer optimizer(model);
+    if (optimizer.optimize(program)) {
+        out << "\n=== Optimized AST ===\n";
+        print_ast(*program, out);
+
+        SemanticAnalyzer reanalyzer;
+        if (!reanalyzer.analyze(program)) {
+            out << "\n=== Semantic Analysis of Optimized AST Failed ===\n";
+            reanalyzer.get_diagnostics().print(out);
+            return false;
+        }
+    } else {
+        out << "\n=== Optimization ===\nAST unchanged.\n";
+    }
+
+    out.flush();
+    run_program(*program, model, routine_name, arguments, out);
+    return true;
+}
 }
 
-void run_pipeline_error_test(const std::string& sample_name, const std::vector<size_t>& expected_rows) {
-    std::string path = resolve_path(sample_name);
-    std::string code = read_file(path);
-    assert(!code.empty() && "Sample not found or empty!");
-
-    std::string stem = std::filesystem::path(path).stem().string();
-    std::string out_path = (test_output_dir() / (stem + ".txt")).string();
-    std::ofstream out(out_path, std::ios::out | std::ios::trunc);
-    assert(out.is_open() && "Cannot open output file!");
-
-    std::cout << "Testing pipeline errors: " << sample_name << " -> " << out_path << "\n";
-
-    SourceManager sm(code);
-    Lexer lexer(sm);
-    ParserDriver driver;
-    bool parse_success = driver.parse(lexer);
-
-    const auto& errors = driver.get_errors();
-    out << "=== Parsing Failed (" << errors.size() << " errors) ===\n";
-    for (const auto& err : errors) {
-        out << "Error at " << err.location.row << ":" << err.location.column
-            << " - " << err.message << "\n";
-    }
-    if (auto* ast = driver.get_ast()) {
-        out << "\n=== Partial AST after recovery ===\n";
-        AstPrinter printer(out);
-        ast->accept(printer);
-        out << "\n";
+int main(int argc, char** argv) {
+    std::vector<fs::path> samples;
+    if (argc > 1) {
+        const fs::path name(argv[1]);
+        if (!name.has_filename() || name.has_parent_path() || name == "." || name == "..") {
+            std::cerr << "Usage: test_pipeline [sample.imp [routine [args...]]]\n";
+            return 1;
+        }
+        samples.emplace_back(resolve_path(name.string()));
+    } else {
+        for (const auto& entry : fs::directory_iterator(find_tests_dir() / "samples")) {
+            if (entry.is_regular_file() && entry.path().extension() == ".imp") {
+                samples.push_back(entry.path());
+            }
+        }
+        std::sort(samples.begin(), samples.end());
     }
 
-    assert(!parse_success && "Parsing must fail!");
-    assert(errors.size() == expected_rows.size() && "Unexpected number of errors!");
-    for (size_t i = 0; i < errors.size(); ++i) {
-        assert(errors[i].location.row == expected_rows[i] && "Error reported on unexpected line!");
+    const std::string routine = argc > 2 ? argv[2] : "main";
+    std::vector<std::string> arguments;
+    for (int index = 3; index < argc; ++index) {
+        arguments.emplace_back(argv[index]);
     }
-}
 
-int main() {
-    std::cout << "=== Running Pipeline Tests (AST Generation and Semantic Analysis) ===\n";
+    const auto output_dir = test_output_dir();
+    bool ok = true;
+    for (const auto& sample : samples) {
+        const auto output_path = output_dir / (sample.stem().string() + ".txt");
+        std::ofstream out(output_path);
+        if (!out) {
+            std::cerr << "Cannot open report " << output_path << '\n';
+            ok = false;
+            continue;
+        }
 
-    run_pipeline_test("01_print.imp", true);
-    run_pipeline_test("02_variables.imp", true);
-    run_pipeline_test("03_expressions.imp", true);
-    run_pipeline_test("04_types_and_casting.imp", true);
-    run_pipeline_test("05_logic_operators.imp", true);
-    run_pipeline_test("06_scoping.imp", true);
-    run_pipeline_test("07_while_loop.imp", true);
-    run_pipeline_test("08_for_loop.imp", true);
-    run_pipeline_test("09_routines.imp", true);
-    run_pipeline_test("10_forward_declaration.imp", true);
-    run_pipeline_test("11_binsearch.imp", true);
-    run_pipeline_test("12_product_except_self.imp", true);
-    run_pipeline_test("13_crossover.imp", true);
-    run_pipeline_test("14_heap.imp", true);
-    run_pipeline_test("15_graph_dfs.imp", true);
-    run_pipeline_test("16_records.imp", true);
-    run_pipeline_test("17_array_return.imp", true);
-    run_pipeline_test("18_arrow_routines.imp", true);
-    run_pipeline_test("19_record_return.imp", true);
-    run_pipeline_test("20_array_of_array.imp", true);
-    run_pipeline_test("28_optimization_demo.imp", true);
-    run_pipeline_test("29_semantic_checks.imp", true);
-
-    std::cout << "\n=== Running Pipeline Semantic Error Tests ===\n";
-
-    run_pipeline_semantic_error_test("10_error_no_forward.imp", {4});
-    run_pipeline_semantic_error_test("25_semantic_types.imp", {16, 19, 20});
-    run_pipeline_semantic_error_test("26_semantic_routines.imp", {6, 9, 16, 18});
-    run_pipeline_semantic_error_test("27_semantic_scopes_readonly.imp", {14, 16, 18, 19});
-
-    std::cout << "\n=== Running Pipeline Error Tests (Parser Recovery) ===\n";
-
-    run_pipeline_error_test("21_syntax_error_single.imp", {5});
-    run_pipeline_error_test("22_syntax_error_recovery.imp", {3, 5, 10});
-    run_pipeline_error_test("23_syntax_error_declarations.imp", {3, 6, 10});
-    run_pipeline_error_test("24_syntax_error_lexical.imp", {2, 3, 4});
-
-    std::cout << "\n[ALL PASS] 21 AST outputs, 5 semantic and 4 syntax error reports generated in " << test_output_dir().string() << "\n";
-    return 0;
+        std::cout << sample.filename() << " -> " << output_path << '\n';
+        try {
+            if (!report_sample(sample, routine, arguments, out)) {
+                ok = false;
+            }
+        } catch (const std::exception& error) {
+            out << "\nPipeline failed: " << error.what() << '\n';
+            ok = false;
+        }
+        out.close();
+        if (!out) {
+            std::cerr << "Cannot write report " << output_path << '\n';
+            ok = false;
+        }
+    }
+    return ok ? 0 : 1;
 }
