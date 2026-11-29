@@ -9,6 +9,10 @@ private:
     size_t m_next_id = 1;
 
 public:
+    void reset() {
+        m_next_id = 1;
+    }
+
     TypeRef make_array(TypeRef element_type, std::optional<size_t> size = std::nullopt) {
         size_t id = size.has_value() ? m_next_id++ : 0;
         return std::make_shared<ArrayType>(std::move(element_type), size, id);

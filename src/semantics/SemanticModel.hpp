@@ -20,6 +20,8 @@ public:
     SemanticModel(const SemanticModel&) = delete;
     SemanticModel& operator=(const SemanticModel&) = delete;
 
+    void clear();
+
     Scope& global_scope() { return m_global_scope; }
     const Scope& global_scope() const { return m_global_scope; }
 

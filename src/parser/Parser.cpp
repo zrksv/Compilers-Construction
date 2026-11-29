@@ -215,6 +215,7 @@ namespace yy {
     switch (that.kind ())
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         value.YY_MOVE_OR_COPY< bool > (YY_MOVE (that.value));
         break;
 
@@ -310,6 +311,7 @@ namespace yy {
     switch (that.kind ())
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         value.move< bool > (YY_MOVE (that.value));
         break;
 
@@ -405,6 +407,7 @@ namespace yy {
     switch (that.kind ())
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         value.copy< bool > (that.value);
         break;
 
@@ -499,6 +502,7 @@ namespace yy {
     switch (that.kind ())
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         value.move< bool > (that.value);
         break;
 
@@ -848,6 +852,7 @@ namespace yy {
       switch (yyr1_[yyn])
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         yylhs.value.emplace< bool > ();
         break;
 
@@ -952,7 +957,7 @@ namespace yy {
     {
         driver.set_ast_root(std::make_unique<Program>(std::vector<std::unique_ptr<AstNode>>{}, Location{}));
     }
-#line 956 "src/parser/Parser.cpp"
+#line 961 "src/parser/Parser.cpp"
     break;
 
   case 3: // program: top_items opt_seps
@@ -960,7 +965,7 @@ namespace yy {
     {
         driver.set_ast_root(std::make_unique<Program>(YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ()), Location{}));
     }
-#line 964 "src/parser/Parser.cpp"
+#line 969 "src/parser/Parser.cpp"
     break;
 
   case 4: // program: seps top_items opt_seps
@@ -968,7 +973,7 @@ namespace yy {
     {
         driver.set_ast_root(std::make_unique<Program>(YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ()), Location{}));
     }
-#line 972 "src/parser/Parser.cpp"
+#line 977 "src/parser/Parser.cpp"
     break;
 
   case 5: // top_items: top_item
@@ -978,7 +983,7 @@ namespace yy {
         if (auto item = YY_MOVE (yystack_[0].value.as < std::unique_ptr<AstNode> > ())) items.push_back(std::move(item));
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = std::move(items);
     }
-#line 982 "src/parser/Parser.cpp"
+#line 987 "src/parser/Parser.cpp"
     break;
 
   case 6: // top_items: top_items seps top_item
@@ -988,7 +993,7 @@ namespace yy {
         if (auto item = YY_MOVE (yystack_[0].value.as < std::unique_ptr<AstNode> > ())) items.push_back(std::move(item));
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = std::move(items);
     }
-#line 992 "src/parser/Parser.cpp"
+#line 997 "src/parser/Parser.cpp"
     break;
 
   case 7: // top_items: top_items error
@@ -997,7 +1002,7 @@ namespace yy {
         yyerrok;
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ());
     }
-#line 1001 "src/parser/Parser.cpp"
+#line 1006 "src/parser/Parser.cpp"
     break;
 
   case 8: // top_item: routine_declaration
@@ -1005,7 +1010,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<AstNode> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<RoutineDeclaration> > ());
     }
-#line 1009 "src/parser/Parser.cpp"
+#line 1014 "src/parser/Parser.cpp"
     break;
 
   case 9: // top_item: declaration
@@ -1013,7 +1018,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<AstNode> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<Declaration> > ());
     }
-#line 1017 "src/parser/Parser.cpp"
+#line 1022 "src/parser/Parser.cpp"
     break;
 
   case 10: // top_item: error
@@ -1022,7 +1027,7 @@ namespace yy {
         yyerrok;
         yylhs.value.as < std::unique_ptr<AstNode> > () = nullptr;
     }
-#line 1026 "src/parser/Parser.cpp"
+#line 1031 "src/parser/Parser.cpp"
     break;
 
   case 11: // routine_declaration: ROUTINE IDENTIFIER LPAREN parameter_list RPAREN optional_return_type IS body block_end
@@ -1030,7 +1035,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<RoutineDeclaration> > () = std::make_unique<RoutineDeclaration>(YY_MOVE (yystack_[7].value.as < std::string > ()), YY_MOVE (yystack_[5].value.as < std::vector<std::unique_ptr<ParameterDeclaration>> > ()), YY_MOVE (yystack_[3].value.as < std::unique_ptr<TypeNode> > ()), YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ()), yystack_[8].location);
     }
-#line 1034 "src/parser/Parser.cpp"
+#line 1039 "src/parser/Parser.cpp"
     break;
 
   case 12: // routine_declaration: ROUTINE IDENTIFIER LPAREN parameter_list RPAREN optional_return_type ARROW expression
@@ -1038,7 +1043,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<RoutineDeclaration> > () = std::make_unique<RoutineDeclaration>(YY_MOVE (yystack_[6].value.as < std::string > ()), YY_MOVE (yystack_[4].value.as < std::vector<std::unique_ptr<ParameterDeclaration>> > ()), YY_MOVE (yystack_[2].value.as < std::unique_ptr<TypeNode> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[7].location);
     }
-#line 1042 "src/parser/Parser.cpp"
+#line 1047 "src/parser/Parser.cpp"
     break;
 
   case 13: // routine_declaration: ROUTINE IDENTIFIER LPAREN parameter_list RPAREN optional_return_type
@@ -1046,7 +1051,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<RoutineDeclaration> > () = std::make_unique<RoutineDeclaration>(YY_MOVE (yystack_[4].value.as < std::string > ()), YY_MOVE (yystack_[2].value.as < std::vector<std::unique_ptr<ParameterDeclaration>> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ()), yystack_[5].location);
     }
-#line 1050 "src/parser/Parser.cpp"
+#line 1055 "src/parser/Parser.cpp"
     break;
 
   case 14: // routine_declaration: ROUTINE error IS body block_end
@@ -1054,7 +1059,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<RoutineDeclaration> > () = nullptr;
     }
-#line 1058 "src/parser/Parser.cpp"
+#line 1063 "src/parser/Parser.cpp"
     break;
 
   case 15: // routine_declaration: ROUTINE error ARROW expression
@@ -1062,7 +1067,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<RoutineDeclaration> > () = nullptr;
     }
-#line 1066 "src/parser/Parser.cpp"
+#line 1071 "src/parser/Parser.cpp"
     break;
 
   case 16: // routine_declaration: ROUTINE error
@@ -1070,7 +1075,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<RoutineDeclaration> > () = nullptr;
     }
-#line 1074 "src/parser/Parser.cpp"
+#line 1079 "src/parser/Parser.cpp"
     break;
 
   case 17: // parameter_list: %empty
@@ -1078,7 +1083,7 @@ namespace yy {
     {
         yylhs.value.as < std::vector<std::unique_ptr<ParameterDeclaration>> > () = std::vector<std::unique_ptr<ParameterDeclaration>>{};
     }
-#line 1082 "src/parser/Parser.cpp"
+#line 1087 "src/parser/Parser.cpp"
     break;
 
   case 18: // parameter_list: parameters
@@ -1086,7 +1091,7 @@ namespace yy {
     {
         yylhs.value.as < std::vector<std::unique_ptr<ParameterDeclaration>> > () = YY_MOVE (yystack_[0].value.as < std::vector<std::unique_ptr<ParameterDeclaration>> > ());
     }
-#line 1090 "src/parser/Parser.cpp"
+#line 1095 "src/parser/Parser.cpp"
     break;
 
   case 19: // parameters: parameter
@@ -1096,7 +1101,7 @@ namespace yy {
         params.push_back(YY_MOVE (yystack_[0].value.as < std::unique_ptr<ParameterDeclaration> > ()));
         yylhs.value.as < std::vector<std::unique_ptr<ParameterDeclaration>> > () = std::move(params);
     }
-#line 1100 "src/parser/Parser.cpp"
+#line 1105 "src/parser/Parser.cpp"
     break;
 
   case 20: // parameters: parameters COMMA parameter
@@ -1106,7 +1111,7 @@ namespace yy {
         params.push_back(YY_MOVE (yystack_[0].value.as < std::unique_ptr<ParameterDeclaration> > ()));
         yylhs.value.as < std::vector<std::unique_ptr<ParameterDeclaration>> > () = std::move(params);
     }
-#line 1110 "src/parser/Parser.cpp"
+#line 1115 "src/parser/Parser.cpp"
     break;
 
   case 21: // parameter: IDENTIFIER COLON type_spec
@@ -1114,7 +1119,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<ParameterDeclaration> > () = std::make_unique<ParameterDeclaration>(YY_MOVE (yystack_[2].value.as < std::string > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ()), yystack_[2].location);
     }
-#line 1118 "src/parser/Parser.cpp"
+#line 1123 "src/parser/Parser.cpp"
     break;
 
   case 22: // optional_return_type: %empty
@@ -1122,7 +1127,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = nullptr;
     }
-#line 1126 "src/parser/Parser.cpp"
+#line 1131 "src/parser/Parser.cpp"
     break;
 
   case 23: // optional_return_type: COLON type_spec
@@ -1130,7 +1135,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ());
     }
-#line 1134 "src/parser/Parser.cpp"
+#line 1139 "src/parser/Parser.cpp"
     break;
 
   case 24: // declaration: variable_declaration
@@ -1138,7 +1143,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Declaration> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<VariableDeclaration> > ());
     }
-#line 1142 "src/parser/Parser.cpp"
+#line 1147 "src/parser/Parser.cpp"
     break;
 
   case 25: // declaration: type_declaration
@@ -1146,7 +1151,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Declaration> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeDeclaration> > ());
     }
-#line 1150 "src/parser/Parser.cpp"
+#line 1155 "src/parser/Parser.cpp"
     break;
 
   case 26: // type_declaration: TYPE IDENTIFIER IS type_spec
@@ -1154,7 +1159,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeDeclaration> > () = std::make_unique<TypeDeclaration>(YY_MOVE (yystack_[2].value.as < std::string > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ()), yystack_[3].location);
     }
-#line 1158 "src/parser/Parser.cpp"
+#line 1163 "src/parser/Parser.cpp"
     break;
 
   case 27: // type_spec: primitive_type
@@ -1162,7 +1167,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ());
     }
-#line 1166 "src/parser/Parser.cpp"
+#line 1171 "src/parser/Parser.cpp"
     break;
 
   case 28: // type_spec: IDENTIFIER
@@ -1170,7 +1175,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<IdentifierTypeNode>(YY_MOVE (yystack_[0].value.as < std::string > ()), yystack_[0].location);
     }
-#line 1174 "src/parser/Parser.cpp"
+#line 1179 "src/parser/Parser.cpp"
     break;
 
   case 29: // type_spec: array_type
@@ -1178,7 +1183,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ());
     }
-#line 1182 "src/parser/Parser.cpp"
+#line 1187 "src/parser/Parser.cpp"
     break;
 
   case 30: // type_spec: record_type
@@ -1186,25 +1191,25 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ());
     }
-#line 1190 "src/parser/Parser.cpp"
+#line 1195 "src/parser/Parser.cpp"
     break;
 
   case 31: // primitive_type: KW_INTEGER
 #line 250 "src/parser/Parser.yy"
                { yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<PrimitiveTypeNode>("integer", yystack_[0].location); }
-#line 1196 "src/parser/Parser.cpp"
+#line 1201 "src/parser/Parser.cpp"
     break;
 
   case 32: // primitive_type: KW_REAL
 #line 251 "src/parser/Parser.yy"
                { yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<PrimitiveTypeNode>("real", yystack_[0].location); }
-#line 1202 "src/parser/Parser.cpp"
+#line 1207 "src/parser/Parser.cpp"
     break;
 
   case 33: // primitive_type: KW_BOOLEAN
 #line 252 "src/parser/Parser.yy"
                { yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<PrimitiveTypeNode>("boolean", yystack_[0].location); }
-#line 1208 "src/parser/Parser.cpp"
+#line 1213 "src/parser/Parser.cpp"
     break;
 
   case 34: // array_type: ARRAY LBRACKET expression RBRACKET type_spec
@@ -1212,7 +1217,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<ArrayTypeNode>(YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ()), yystack_[4].location);
     }
-#line 1216 "src/parser/Parser.cpp"
+#line 1221 "src/parser/Parser.cpp"
     break;
 
   case 35: // array_type: ARRAY LBRACKET RBRACKET type_spec
@@ -1220,7 +1225,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<ArrayTypeNode>(nullptr, YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ()), yystack_[3].location);
     }
-#line 1224 "src/parser/Parser.cpp"
+#line 1229 "src/parser/Parser.cpp"
     break;
 
   case 36: // record_type: RECORD record_fields opt_seps block_end
@@ -1228,7 +1233,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<RecordTypeNode>(YY_MOVE (yystack_[2].value.as < std::vector<std::unique_ptr<VariableDeclaration>> > ()), yystack_[3].location);
     }
-#line 1232 "src/parser/Parser.cpp"
+#line 1237 "src/parser/Parser.cpp"
     break;
 
   case 37: // record_type: RECORD seps record_fields opt_seps block_end
@@ -1236,7 +1241,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<RecordTypeNode>(YY_MOVE (yystack_[2].value.as < std::vector<std::unique_ptr<VariableDeclaration>> > ()), yystack_[4].location);
     }
-#line 1240 "src/parser/Parser.cpp"
+#line 1245 "src/parser/Parser.cpp"
     break;
 
   case 38: // record_type: RECORD opt_seps block_end
@@ -1244,7 +1249,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<TypeNode> > () = std::make_unique<RecordTypeNode>(std::vector<std::unique_ptr<VariableDeclaration>>{}, yystack_[2].location);
     }
-#line 1248 "src/parser/Parser.cpp"
+#line 1253 "src/parser/Parser.cpp"
     break;
 
   case 39: // record_fields: record_field
@@ -1254,7 +1259,7 @@ namespace yy {
         if (auto field = YY_MOVE (yystack_[0].value.as < std::unique_ptr<VariableDeclaration> > ())) fields.push_back(std::move(field));
         yylhs.value.as < std::vector<std::unique_ptr<VariableDeclaration>> > () = std::move(fields);
     }
-#line 1258 "src/parser/Parser.cpp"
+#line 1263 "src/parser/Parser.cpp"
     break;
 
   case 40: // record_fields: record_fields seps record_field
@@ -1264,7 +1269,7 @@ namespace yy {
         if (auto field = YY_MOVE (yystack_[0].value.as < std::unique_ptr<VariableDeclaration> > ())) fields.push_back(std::move(field));
         yylhs.value.as < std::vector<std::unique_ptr<VariableDeclaration>> > () = std::move(fields);
     }
-#line 1268 "src/parser/Parser.cpp"
+#line 1273 "src/parser/Parser.cpp"
     break;
 
   case 41: // record_fields: record_fields error
@@ -1273,7 +1278,7 @@ namespace yy {
         yyerrok;
         yylhs.value.as < std::vector<std::unique_ptr<VariableDeclaration>> > () = YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<VariableDeclaration>> > ());
     }
-#line 1277 "src/parser/Parser.cpp"
+#line 1282 "src/parser/Parser.cpp"
     break;
 
   case 42: // record_field: variable_declaration
@@ -1281,7 +1286,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<VariableDeclaration> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<VariableDeclaration> > ());
     }
-#line 1285 "src/parser/Parser.cpp"
+#line 1290 "src/parser/Parser.cpp"
     break;
 
   case 43: // record_field: error
@@ -1290,7 +1295,7 @@ namespace yy {
         yyerrok;
         yylhs.value.as < std::unique_ptr<VariableDeclaration> > () = nullptr;
     }
-#line 1294 "src/parser/Parser.cpp"
+#line 1299 "src/parser/Parser.cpp"
     break;
 
   case 44: // variable_declaration: VAR IDENTIFIER COLON type_spec IS expression
@@ -1298,7 +1303,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<VariableDeclaration> > () = std::make_unique<VariableDeclaration>(YY_MOVE (yystack_[4].value.as < std::string > ()), YY_MOVE (yystack_[2].value.as < std::unique_ptr<TypeNode> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[5].location);
     }
-#line 1302 "src/parser/Parser.cpp"
+#line 1307 "src/parser/Parser.cpp"
     break;
 
   case 45: // variable_declaration: VAR IDENTIFIER COLON type_spec
@@ -1306,7 +1311,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<VariableDeclaration> > () = std::make_unique<VariableDeclaration>(YY_MOVE (yystack_[2].value.as < std::string > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<TypeNode> > ()), nullptr, yystack_[3].location);
     }
-#line 1310 "src/parser/Parser.cpp"
+#line 1315 "src/parser/Parser.cpp"
     break;
 
   case 46: // variable_declaration: VAR IDENTIFIER IS expression
@@ -1314,7 +1319,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<VariableDeclaration> > () = std::make_unique<VariableDeclaration>(YY_MOVE (yystack_[2].value.as < std::string > ()), nullptr, YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[3].location);
     }
-#line 1318 "src/parser/Parser.cpp"
+#line 1323 "src/parser/Parser.cpp"
     break;
 
   case 47: // body: opt_seps
@@ -1322,7 +1327,7 @@ namespace yy {
     {
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = std::vector<std::unique_ptr<AstNode>>{};
     }
-#line 1326 "src/parser/Parser.cpp"
+#line 1331 "src/parser/Parser.cpp"
     break;
 
   case 48: // body: body_items opt_seps
@@ -1330,7 +1335,7 @@ namespace yy {
     {
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ());
     }
-#line 1334 "src/parser/Parser.cpp"
+#line 1339 "src/parser/Parser.cpp"
     break;
 
   case 49: // body: seps body_items opt_seps
@@ -1338,7 +1343,7 @@ namespace yy {
     {
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ());
     }
-#line 1342 "src/parser/Parser.cpp"
+#line 1347 "src/parser/Parser.cpp"
     break;
 
   case 50: // body_items: body_item
@@ -1348,7 +1353,7 @@ namespace yy {
         if (auto item = YY_MOVE (yystack_[0].value.as < std::unique_ptr<AstNode> > ())) items.push_back(std::move(item));
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = std::move(items);
     }
-#line 1352 "src/parser/Parser.cpp"
+#line 1357 "src/parser/Parser.cpp"
     break;
 
   case 51: // body_items: body_items seps body_item
@@ -1358,7 +1363,7 @@ namespace yy {
         if (auto item = YY_MOVE (yystack_[0].value.as < std::unique_ptr<AstNode> > ())) items.push_back(std::move(item));
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = std::move(items);
     }
-#line 1362 "src/parser/Parser.cpp"
+#line 1367 "src/parser/Parser.cpp"
     break;
 
   case 52: // body_items: body_items error
@@ -1367,7 +1372,7 @@ namespace yy {
         yyerrok;
         yylhs.value.as < std::vector<std::unique_ptr<AstNode>> > () = YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ());
     }
-#line 1371 "src/parser/Parser.cpp"
+#line 1376 "src/parser/Parser.cpp"
     break;
 
   case 53: // body_item: statement
@@ -1375,7 +1380,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<AstNode> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<Statement> > ());
     }
-#line 1379 "src/parser/Parser.cpp"
+#line 1384 "src/parser/Parser.cpp"
     break;
 
   case 54: // body_item: declaration
@@ -1383,7 +1388,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<AstNode> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<Declaration> > ());
     }
-#line 1387 "src/parser/Parser.cpp"
+#line 1392 "src/parser/Parser.cpp"
     break;
 
   case 55: // body_item: error
@@ -1392,7 +1397,7 @@ namespace yy {
         yyerrok;
         yylhs.value.as < std::unique_ptr<AstNode> > () = nullptr;
     }
-#line 1396 "src/parser/Parser.cpp"
+#line 1401 "src/parser/Parser.cpp"
     break;
 
   case 56: // statement: modifiable_primary ASSIGN expression
@@ -1400,7 +1405,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<AssignStatement>(YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1404 "src/parser/Parser.cpp"
+#line 1409 "src/parser/Parser.cpp"
     break;
 
   case 57: // statement: IDENTIFIER LPAREN argument_list RPAREN
@@ -1408,7 +1413,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<RoutineCallStmt>(YY_MOVE (yystack_[3].value.as < std::string > ()), YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<Expression>> > ()), yystack_[3].location);
     }
-#line 1412 "src/parser/Parser.cpp"
+#line 1417 "src/parser/Parser.cpp"
     break;
 
   case 58: // statement: PRINT expression_list
@@ -1416,7 +1421,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<PrintStatement>(YY_MOVE (yystack_[0].value.as < std::vector<std::unique_ptr<Expression>> > ()), yystack_[1].location);
     }
-#line 1420 "src/parser/Parser.cpp"
+#line 1425 "src/parser/Parser.cpp"
     break;
 
   case 59: // statement: IF expression THEN body block_end
@@ -1424,7 +1429,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<IfStatement>(YY_MOVE (yystack_[3].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ()), std::vector<std::unique_ptr<AstNode>>{}, yystack_[4].location);
     }
-#line 1428 "src/parser/Parser.cpp"
+#line 1433 "src/parser/Parser.cpp"
     break;
 
   case 60: // statement: IF expression THEN body ELSE body block_end
@@ -1432,7 +1437,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<IfStatement>(YY_MOVE (yystack_[5].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[3].value.as < std::vector<std::unique_ptr<AstNode>> > ()), YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ()), yystack_[6].location);
     }
-#line 1436 "src/parser/Parser.cpp"
+#line 1441 "src/parser/Parser.cpp"
     break;
 
   case 61: // statement: WHILE expression LOOP body block_end
@@ -1440,7 +1445,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<WhileStatement>(YY_MOVE (yystack_[3].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ()), yystack_[4].location);
     }
-#line 1444 "src/parser/Parser.cpp"
+#line 1449 "src/parser/Parser.cpp"
     break;
 
   case 62: // statement: FOR IDENTIFIER IN expression RANGE expression optional_reverse LOOP body block_end
@@ -1448,7 +1453,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<ForStatement>(YY_MOVE (yystack_[8].value.as < std::string > ()), YY_MOVE (yystack_[6].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[4].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[3].value.as < bool > ()), YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ()), yystack_[9].location);
     }
-#line 1452 "src/parser/Parser.cpp"
+#line 1457 "src/parser/Parser.cpp"
     break;
 
   case 63: // statement: FOR IDENTIFIER IN expression optional_reverse LOOP body block_end
@@ -1456,7 +1461,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<ForStatement>(YY_MOVE (yystack_[6].value.as < std::string > ()), YY_MOVE (yystack_[4].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[3].value.as < bool > ()), YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<AstNode>> > ()), yystack_[7].location);
     }
-#line 1460 "src/parser/Parser.cpp"
+#line 1465 "src/parser/Parser.cpp"
     break;
 
   case 64: // statement: IF error THEN body block_end
@@ -1464,7 +1469,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = nullptr;
     }
-#line 1468 "src/parser/Parser.cpp"
+#line 1473 "src/parser/Parser.cpp"
     break;
 
   case 65: // statement: IF error THEN body ELSE body block_end
@@ -1472,7 +1477,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = nullptr;
     }
-#line 1476 "src/parser/Parser.cpp"
+#line 1481 "src/parser/Parser.cpp"
     break;
 
   case 66: // statement: IF error sep body block_end
@@ -1480,7 +1485,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = nullptr;
     }
-#line 1484 "src/parser/Parser.cpp"
+#line 1489 "src/parser/Parser.cpp"
     break;
 
   case 67: // statement: IF error sep body ELSE body block_end
@@ -1488,7 +1493,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = nullptr;
     }
-#line 1492 "src/parser/Parser.cpp"
+#line 1497 "src/parser/Parser.cpp"
     break;
 
   case 68: // statement: WHILE error LOOP body block_end
@@ -1496,7 +1501,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = nullptr;
     }
-#line 1500 "src/parser/Parser.cpp"
+#line 1505 "src/parser/Parser.cpp"
     break;
 
   case 69: // statement: WHILE error sep body block_end
@@ -1504,7 +1509,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = nullptr;
     }
-#line 1508 "src/parser/Parser.cpp"
+#line 1513 "src/parser/Parser.cpp"
     break;
 
   case 70: // statement: FOR error LOOP body block_end
@@ -1512,7 +1517,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = nullptr;
     }
-#line 1516 "src/parser/Parser.cpp"
+#line 1521 "src/parser/Parser.cpp"
     break;
 
   case 71: // statement: FOR error sep body block_end
@@ -1520,7 +1525,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = nullptr;
     }
-#line 1524 "src/parser/Parser.cpp"
+#line 1529 "src/parser/Parser.cpp"
     break;
 
   case 72: // statement: RETURN
@@ -1528,7 +1533,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<ReturnStatement>(nullptr, yystack_[0].location);
     }
-#line 1532 "src/parser/Parser.cpp"
+#line 1537 "src/parser/Parser.cpp"
     break;
 
   case 73: // statement: RETURN expression
@@ -1536,7 +1541,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Statement> > () = std::make_unique<ReturnStatement>(YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1540 "src/parser/Parser.cpp"
+#line 1545 "src/parser/Parser.cpp"
     break;
 
   case 75: // block_end: END error
@@ -1544,7 +1549,7 @@ namespace yy {
     {
         yyerrok;
     }
-#line 1548 "src/parser/Parser.cpp"
+#line 1553 "src/parser/Parser.cpp"
     break;
 
   case 76: // optional_reverse: %empty
@@ -1552,7 +1557,7 @@ namespace yy {
     {
         yylhs.value.as < bool > () = false;
     }
-#line 1556 "src/parser/Parser.cpp"
+#line 1561 "src/parser/Parser.cpp"
     break;
 
   case 77: // optional_reverse: REVERSE
@@ -1560,7 +1565,7 @@ namespace yy {
     {
         yylhs.value.as < bool > () = true;
     }
-#line 1564 "src/parser/Parser.cpp"
+#line 1569 "src/parser/Parser.cpp"
     break;
 
   case 78: // modifiable_primary: IDENTIFIER
@@ -1568,15 +1573,15 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<Identifier>(YY_MOVE (yystack_[0].value.as < std::string > ()), yystack_[0].location);
     }
-#line 1572 "src/parser/Parser.cpp"
+#line 1577 "src/parser/Parser.cpp"
     break;
 
   case 79: // modifiable_primary: modifiable_primary DOT field_name opt_empty_parens
 #line 479 "src/parser/Parser.yy"
     {
-        yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<FieldAccessExpr>(YY_MOVE (yystack_[3].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[1].value.as < std::string > ()), yystack_[2].location);
+        yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<FieldAccessExpr>(YY_MOVE (yystack_[3].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[1].value.as < std::string > ()), yystack_[2].location, YY_MOVE (yystack_[0].value.as < bool > ()));
     }
-#line 1580 "src/parser/Parser.cpp"
+#line 1585 "src/parser/Parser.cpp"
     break;
 
   case 80: // modifiable_primary: modifiable_primary LBRACKET expression RBRACKET
@@ -1584,19 +1589,31 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<ElementAccessExpr>(YY_MOVE (yystack_[3].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[1].value.as < std::unique_ptr<Expression> > ()), yystack_[2].location);
     }
-#line 1588 "src/parser/Parser.cpp"
+#line 1593 "src/parser/Parser.cpp"
+    break;
+
+  case 81: // opt_empty_parens: %empty
+#line 489 "src/parser/Parser.yy"
+           { yylhs.value.as < bool > () = false; }
+#line 1599 "src/parser/Parser.cpp"
+    break;
+
+  case 82: // opt_empty_parens: LPAREN RPAREN
+#line 490 "src/parser/Parser.yy"
+                  { yylhs.value.as < bool > () = true; }
+#line 1605 "src/parser/Parser.cpp"
     break;
 
   case 83: // field_name: IDENTIFIER
 #line 494 "src/parser/Parser.yy"
                { yylhs.value.as < std::string > () = YY_MOVE (yystack_[0].value.as < std::string > ()); }
-#line 1594 "src/parser/Parser.cpp"
+#line 1611 "src/parser/Parser.cpp"
     break;
 
   case 84: // field_name: SIZE
 #line 495 "src/parser/Parser.yy"
                { yylhs.value.as < std::string > () = "size"; }
-#line 1600 "src/parser/Parser.cpp"
+#line 1617 "src/parser/Parser.cpp"
     break;
 
   case 85: // expression: INT_LITERAL
@@ -1604,7 +1621,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<IntLiteral>(YY_MOVE (yystack_[0].value.as < int > ()), yystack_[0].location);
     }
-#line 1608 "src/parser/Parser.cpp"
+#line 1625 "src/parser/Parser.cpp"
     break;
 
   case 86: // expression: REAL_LITERAL
@@ -1612,7 +1629,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<RealLiteral>(YY_MOVE (yystack_[0].value.as < double > ()), yystack_[0].location);
     }
-#line 1616 "src/parser/Parser.cpp"
+#line 1633 "src/parser/Parser.cpp"
     break;
 
   case 87: // expression: TRUE
@@ -1620,7 +1637,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BoolLiteral>(true, yystack_[0].location);
     }
-#line 1624 "src/parser/Parser.cpp"
+#line 1641 "src/parser/Parser.cpp"
     break;
 
   case 88: // expression: FALSE
@@ -1628,7 +1645,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BoolLiteral>(false, yystack_[0].location);
     }
-#line 1632 "src/parser/Parser.cpp"
+#line 1649 "src/parser/Parser.cpp"
     break;
 
   case 89: // expression: modifiable_primary
@@ -1636,7 +1653,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ());
     }
-#line 1640 "src/parser/Parser.cpp"
+#line 1657 "src/parser/Parser.cpp"
     break;
 
   case 90: // expression: LPAREN expression RPAREN
@@ -1644,7 +1661,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = YY_MOVE (yystack_[1].value.as < std::unique_ptr<Expression> > ());
     }
-#line 1648 "src/parser/Parser.cpp"
+#line 1665 "src/parser/Parser.cpp"
     break;
 
   case 91: // expression: expression PLUS expression
@@ -1652,7 +1669,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Plus, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1656 "src/parser/Parser.cpp"
+#line 1673 "src/parser/Parser.cpp"
     break;
 
   case 92: // expression: expression MINUS expression
@@ -1660,7 +1677,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Minus, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1664 "src/parser/Parser.cpp"
+#line 1681 "src/parser/Parser.cpp"
     break;
 
   case 93: // expression: expression MUL expression
@@ -1668,7 +1685,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Mul, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1672 "src/parser/Parser.cpp"
+#line 1689 "src/parser/Parser.cpp"
     break;
 
   case 94: // expression: expression DIV expression
@@ -1676,7 +1693,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Div, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1680 "src/parser/Parser.cpp"
+#line 1697 "src/parser/Parser.cpp"
     break;
 
   case 95: // expression: expression MOD expression
@@ -1684,7 +1701,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Mod, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1688 "src/parser/Parser.cpp"
+#line 1705 "src/parser/Parser.cpp"
     break;
 
   case 96: // expression: expression AND expression
@@ -1692,7 +1709,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::And, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1696 "src/parser/Parser.cpp"
+#line 1713 "src/parser/Parser.cpp"
     break;
 
   case 97: // expression: expression OR expression
@@ -1700,7 +1717,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Or, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1704 "src/parser/Parser.cpp"
+#line 1721 "src/parser/Parser.cpp"
     break;
 
   case 98: // expression: expression XOR expression
@@ -1708,7 +1725,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Xor, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1712 "src/parser/Parser.cpp"
+#line 1729 "src/parser/Parser.cpp"
     break;
 
   case 99: // expression: expression LESS expression
@@ -1716,7 +1733,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Less, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1720 "src/parser/Parser.cpp"
+#line 1737 "src/parser/Parser.cpp"
     break;
 
   case 100: // expression: expression LESS_EQUAL expression
@@ -1724,7 +1741,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::LessEqual, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1728 "src/parser/Parser.cpp"
+#line 1745 "src/parser/Parser.cpp"
     break;
 
   case 101: // expression: expression GREATER expression
@@ -1732,7 +1749,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Greater, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1736 "src/parser/Parser.cpp"
+#line 1753 "src/parser/Parser.cpp"
     break;
 
   case 102: // expression: expression GREATER_EQUAL expression
@@ -1740,7 +1757,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::GreaterEqual, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1744 "src/parser/Parser.cpp"
+#line 1761 "src/parser/Parser.cpp"
     break;
 
   case 103: // expression: expression EQUAL expression
@@ -1748,7 +1765,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::Equal, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1752 "src/parser/Parser.cpp"
+#line 1769 "src/parser/Parser.cpp"
     break;
 
   case 104: // expression: expression NOT_EQUAL expression
@@ -1756,7 +1773,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<BinaryExpr>(BinOp::NotEqual, YY_MOVE (yystack_[2].value.as < std::unique_ptr<Expression> > ()), YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1760 "src/parser/Parser.cpp"
+#line 1777 "src/parser/Parser.cpp"
     break;
 
   case 105: // expression: PLUS expression
@@ -1764,7 +1781,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<UnaryExpr>(UnaryOp::Plus, YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1768 "src/parser/Parser.cpp"
+#line 1785 "src/parser/Parser.cpp"
     break;
 
   case 106: // expression: MINUS expression
@@ -1772,7 +1789,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<UnaryExpr>(UnaryOp::Minus, YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1776 "src/parser/Parser.cpp"
+#line 1793 "src/parser/Parser.cpp"
     break;
 
   case 107: // expression: NOT expression
@@ -1780,7 +1797,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<UnaryExpr>(UnaryOp::Not, YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()), yystack_[1].location);
     }
-#line 1784 "src/parser/Parser.cpp"
+#line 1801 "src/parser/Parser.cpp"
     break;
 
   case 108: // expression: IDENTIFIER LPAREN argument_list RPAREN
@@ -1788,7 +1805,7 @@ namespace yy {
     {
         yylhs.value.as < std::unique_ptr<Expression> > () = std::make_unique<RoutineCallExpr>(YY_MOVE (yystack_[3].value.as < std::string > ()), YY_MOVE (yystack_[1].value.as < std::vector<std::unique_ptr<Expression>> > ()), yystack_[3].location);
     }
-#line 1792 "src/parser/Parser.cpp"
+#line 1809 "src/parser/Parser.cpp"
     break;
 
   case 109: // argument_list: %empty
@@ -1796,7 +1813,7 @@ namespace yy {
     {
         yylhs.value.as < std::vector<std::unique_ptr<Expression>> > () = std::vector<std::unique_ptr<Expression>>{};
     }
-#line 1800 "src/parser/Parser.cpp"
+#line 1817 "src/parser/Parser.cpp"
     break;
 
   case 110: // argument_list: expression_list
@@ -1804,7 +1821,7 @@ namespace yy {
     {
         yylhs.value.as < std::vector<std::unique_ptr<Expression>> > () = YY_MOVE (yystack_[0].value.as < std::vector<std::unique_ptr<Expression>> > ());
     }
-#line 1808 "src/parser/Parser.cpp"
+#line 1825 "src/parser/Parser.cpp"
     break;
 
   case 111: // expression_list: expression
@@ -1814,7 +1831,7 @@ namespace yy {
         list.push_back(YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()));
         yylhs.value.as < std::vector<std::unique_ptr<Expression>> > () = std::move(list);
     }
-#line 1818 "src/parser/Parser.cpp"
+#line 1835 "src/parser/Parser.cpp"
     break;
 
   case 112: // expression_list: expression_list COMMA expression
@@ -1824,11 +1841,11 @@ namespace yy {
         list.push_back(YY_MOVE (yystack_[0].value.as < std::unique_ptr<Expression> > ()));
         yylhs.value.as < std::vector<std::unique_ptr<Expression>> > () = std::move(list);
     }
-#line 1828 "src/parser/Parser.cpp"
+#line 1845 "src/parser/Parser.cpp"
     break;
 
 
-#line 1832 "src/parser/Parser.cpp"
+#line 1849 "src/parser/Parser.cpp"
 
             default:
               break;
@@ -3055,7 +3072,7 @@ namespace yy {
 
 #line 6 "src/parser/Parser.yy"
 } // yy
-#line 3059 "src/parser/Parser.cpp"
+#line 3076 "src/parser/Parser.cpp"
 
 #line 638 "src/parser/Parser.yy"
 

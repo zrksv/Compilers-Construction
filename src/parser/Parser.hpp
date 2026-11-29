@@ -422,6 +422,7 @@ namespace yy {
     union union_type
     {
       // optional_reverse
+      // opt_empty_parens
       char dummy1[sizeof (bool)];
 
       // REAL_LITERAL
@@ -738,6 +739,7 @@ namespace yy {
         switch (this->kind ())
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         value.move< bool > (std::move (that.value));
         break;
 
@@ -1103,6 +1105,7 @@ namespace yy {
 switch (yykind)
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         value.template destroy< bool > ();
         break;
 
@@ -2677,6 +2680,7 @@ switch (yykind)
     switch (this->kind ())
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         value.copy< bool > (YY_MOVE (that.value));
         break;
 
@@ -2788,6 +2792,7 @@ switch (yykind)
     switch (this->kind ())
     {
       case symbol_kind::S_optional_reverse: // optional_reverse
+      case symbol_kind::S_opt_empty_parens: // opt_empty_parens
         value.move< bool > (YY_MOVE (s.value));
         break;
 
@@ -2934,7 +2939,7 @@ switch (yykind)
 
 #line 6 "src/parser/Parser.yy"
 } // yy
-#line 2938 "src/parser/Parser.hpp"
+#line 2943 "src/parser/Parser.hpp"
 
 
 

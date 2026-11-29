@@ -84,8 +84,10 @@ class FieldAccessExpr : public Expression {
 public:
     std::unique_ptr<Expression> object;
     std::string field_name;
-    FieldAccessExpr(std::unique_ptr<Expression> object, std::string field_name, Location loc)
-        : object(std::move(object)), field_name(std::move(field_name)) {
+    bool has_empty_parens;
+    FieldAccessExpr(std::unique_ptr<Expression> object, std::string field_name, Location loc,
+                    bool has_empty_parens = false)
+        : object(std::move(object)), field_name(std::move(field_name)), has_empty_parens(has_empty_parens) {
         this->location = loc;
     }
     void accept(AstVisitor& visitor) override;

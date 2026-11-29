@@ -738,6 +738,81 @@ void expect_error_at(const std::string& code, size_t row) {
     assert(!run.ok && found);
 }
 
+void test_semantic_analyzer_reuse() {
+    SemanticAnalyzer analyzer;
+
+    ParserDriver repeated_driver;
+    assert(repeated_driver.parse("var x is 1"));
+    auto* repeated_program = dynamic_cast<Program*>(repeated_driver.get_ast());
+    assert(repeated_program);
+    auto* first_initializer = dynamic_cast<VariableDeclaration*>(
+        repeated_program->declarations.front().get())->expression.get();
+    assert(analyzer.analyze(repeated_program));
+    assert(analyzer.get_model().type_of(first_initializer));
+    assert(analyzer.analyze(repeated_program));
+    assert(analyzer.get_diagnostics().get_errors().empty());
+    assert(analyzer.get_global_scope().lookup_variable("x", false));
+
+    ParserDriver invalid_driver;
+    assert(invalid_driver.parse("var bad : Missing"));
+    auto* invalid_program = dynamic_cast<Program*>(invalid_driver.get_ast());
+    assert(invalid_program);
+    assert(!analyzer.analyze(invalid_program));
+    assert(!analyzer.get_diagnostics().get_errors().empty());
+
+    ParserDriver next_driver;
+    assert(next_driver.parse("var y is 2"));
+    auto* next_program = dynamic_cast<Program*>(next_driver.get_ast());
+    assert(next_program);
+    assert(analyzer.analyze(next_program));
+    assert(analyzer.get_diagnostics().get_errors().empty());
+    assert(!analyzer.get_global_scope().lookup_variable("x", false));
+    assert(analyzer.get_global_scope().lookup_variable("y", false));
+    assert(!analyzer.get_model().type_of(first_initializer));
+
+    ParserDriver typed_driver;
+    assert(typed_driver.parse("type Items is array [3] integer"));
+    auto* typed_program = dynamic_cast<Program*>(typed_driver.get_ast());
+    assert(typed_program);
+
+    assert(analyzer.analyze(typed_program));
+    auto* items = analyzer.get_global_scope().lookup_type("Items", false);
+    assert(items && items->type->unalias()->is_array());
+    auto first_type = std::static_pointer_cast<ArrayType>(items->type->unalias());
+    assert(first_type->type_id == 1);
+    assert(analyzer.analyze(typed_program));
+    items = analyzer.get_global_scope().lookup_type("Items", false);
+    assert(items && std::static_pointer_cast<ArrayType>(items->type->unalias())->type_id == 1);
+
+    assert(!analyzer.analyze(nullptr));
+    assert(analyzer.get_global_scope().get_types().empty());
+    assert(analyzer.get_diagnostics().get_errors().size() == 1);
+    assert(analyzer.analyze(typed_program));
+    items = analyzer.get_global_scope().lookup_type("Items", false);
+    assert(items && items->type->unalias()->is_array());
+    assert(std::static_pointer_cast<ArrayType>(items->type->unalias())->type_id == 1);
+}
+
+void test_field_access_size_call_semantics() {
+    expect_valid(R"(type R is record
+    var x : integer
+end
+var r : R
+var a : array [2] integer
+routine main() is
+    print r.x
+    print a.size, a.size()
+end)");
+
+    expect_error_at(R"(type R is record
+    var x : integer
+end
+var r : R
+routine main() is
+    print r.x()
+end)", 6);
+}
+
 void test_forward_definition_parameter_names() {
     Run run(R"(routine f(x: integer): integer
 routine before(): integer => f(7)
@@ -1503,6 +1578,8 @@ int main() {
     test_unified_namespace();
     test_shadowing_across_name_categories();
     test_diagnostics_order_and_format();
+    test_semantic_analyzer_reuse();
+    test_field_access_size_call_semantics();
     test_array_bounds_checking();
     test_division_by_zero();
     test_strict_int_to_bool();

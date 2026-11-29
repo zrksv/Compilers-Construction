@@ -83,7 +83,7 @@ void yy::Parser::error(const Location& loc, const std::string& msg) {
 %nterm <std::vector<std::unique_ptr<ParameterDeclaration>>> parameter_list parameters
 %nterm <std::unique_ptr<ParameterDeclaration>> parameter
 %nterm <std::string> field_name
-%nterm <bool> optional_reverse
+%nterm <bool> optional_reverse opt_empty_parens
 
 %%
 
@@ -477,7 +477,7 @@ modifiable_primary:
     }
   | modifiable_primary DOT field_name opt_empty_parens
     {
-        $$ = std::make_unique<FieldAccessExpr>($1, $3, @2);
+        $$ = std::make_unique<FieldAccessExpr>($1, $3, @2, $4);
     }
   | modifiable_primary LBRACKET expression RBRACKET
     {
@@ -486,8 +486,8 @@ modifiable_primary:
   ;
 
 opt_empty_parens:
-    %empty
-  | LPAREN RPAREN
+    %empty { $$ = false; }
+  | LPAREN RPAREN { $$ = true; }
   ;
 
 field_name:

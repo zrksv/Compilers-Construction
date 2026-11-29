@@ -1,5 +1,12 @@
 #include "Scope.hpp"
 
+void Scope::clear() {
+    m_children.clear();
+    m_variables.clear();
+    m_types.clear();
+    m_routines.clear();
+}
+
 Scope& Scope::create_child() {
     auto child = std::make_unique<Scope>(this);
     m_children.push_back(std::move(child));

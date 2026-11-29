@@ -9,6 +9,10 @@ Context SemanticAnalyzer::root_context() {
 }
 
 bool SemanticAnalyzer::analyze(Program* program) {
+    m_diagnostics.clear();
+    m_model.clear();
+    m_types.reset();
+
     if (!program) {
         m_diagnostics.report(Location{}, "Internal error: no program to analyze");
         return false;

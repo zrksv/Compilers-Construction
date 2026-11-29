@@ -12,6 +12,11 @@ ExprResult FieldAccessRule::analyze(FieldAccessExpr& node, const Context& ctx) {
         return ExprResult::readonly(PrimitiveType::get_integer(), "Array size is read-only");
     }
 
+    if (node.has_empty_parens) {
+        error(node.location, "Empty parentheses are not allowed after field '" + node.field_name + "'");
+        return ExprResult::error();
+    }
+
     if (u->is_record()) {
         auto rec = std::static_pointer_cast<RecordType>(u);
         const auto* field = rec->find_field(node.field_name);
