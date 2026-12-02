@@ -7,6 +7,7 @@
 #include "Lexer.hpp"
 #include "ParserDriver.hpp"
 #include "SemanticAnalyzer.hpp"
+#include "ConstantEvaluator.hpp"
 #include "ASTPrinter.hpp"
 #include "optimizer/AstOptimizer.hpp"
 
@@ -476,8 +477,8 @@ end)");
     auto* routine = dynamic_cast<RoutineDeclaration*>(test.program->declarations[1].get());
     assert(routine);
     const auto& model = test.analyzer.get_model();
-    auto* boolean = dynamic_cast<IntLiteral*>(body_var(routine, "b")->expression.get());
-    assert(boolean && boolean->value == 2);
+    auto* boolean = body_var(routine, "b")->expression.get();
+    assert(!ConstantEvaluator::evaluate(boolean).has_value());
     assert(model.conversion_of(boolean) == ConversionKind::IntegerToBoolean);
     for (const char* name : {"quotient", "remainder"}) {
         auto* division = dynamic_cast<BinaryExpr*>(body_var(routine, name)->expression.get());
@@ -492,6 +493,7 @@ end)");
 
     auto* call = dynamic_cast<RoutineCallStmt*>(routine->body[5].get());
     assert(call && model.conversion_of(call->arguments.front().get()) == ConversionKind::IntegerToBoolean);
+    assert(!ConstantEvaluator::evaluate(call->arguments.front().get()).has_value());
     auto* output = dynamic_cast<PrintStatement*>(routine->body.back().get());
     assert(output && output->to_print.size() == 3);
     auto* infinity = dynamic_cast<RealLiteral*>(output->to_print[0].get());
