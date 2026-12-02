@@ -441,6 +441,70 @@ end)";
     assert(!test.optimizer.remove_unused_variables(test.program));
 }
 
+void test_write_only_locals_are_removed() {
+    OptTest test(R"(routine main(flag: boolean) is
+    var x is 1
+    x := 2
+    if flag then
+        x := 3
+        var x is 4
+        x := 5
+        print x
+    else
+        x := 6
+    end
+end)");
+
+    auto* routine = dynamic_cast<RoutineDeclaration*>(test.program->declarations[0].get());
+    assert(routine && routine->body.size() == 3);
+    auto* branch = dynamic_cast<IfStatement*>(routine->body.back().get());
+    assert(branch && branch->then_body.size() == 4 && branch->else_body.size() == 1);
+
+    assert(test.optimizer.remove_unused_variables(test.program));
+    assert(routine->body.size() == 1 && routine->body.front().get() == branch);
+    assert(branch->then_body.size() == 3 && branch->else_body.empty());
+    assert(dynamic_cast<VariableDeclaration*>(branch->then_body[0].get()));
+    assert(dynamic_cast<AssignStatement*>(branch->then_body[1].get()));
+    assert(dynamic_cast<PrintStatement*>(branch->then_body[2].get()));
+
+    SemanticAnalyzer reanalyzer;
+    assert(reanalyzer.analyze(test.program));
+    assert(!test.optimizer.remove_unused_variables(test.program));
+}
+
+void test_write_only_elimination_keeps_observable_evaluation() {
+    OptTest test(R"(var global is 0
+routine effect(): integer is
+    print 1
+    return 2
+end
+routine main(n: integer, r: real) is
+    var from_call is 0
+    from_call := 1
+    from_call := effect()
+    var from_initializer is effect()
+    from_initializer := 0
+    var quotient is 0
+    quotient := 1 / n
+    var flag: boolean
+    flag := n
+    var rounded: integer
+    rounded := r
+    var items: array [1] integer
+    items[n] := 2
+    var indexed is 0
+    indexed := items[n]
+    global := 3
+    var loop_flag is true
+    while loop_flag loop
+        loop_flag := false
+    end
+end)");
+
+    // The entire group stays if any initializer or write may have an effect or trap.
+    assert(!test.optimizer.remove_unused_variables(test.program));
+}
+
 void test_unused_aggregates_keep_allocations() {
     OptTest test(R"(type Flag is boolean
 type Entry is record var value: integer end
@@ -628,6 +692,8 @@ int main() {
     test_real_folding_preserves_signed_zero();
     test_folding_preserves_potential_traps();
     test_unused_chain_and_shadowing();
+    test_write_only_locals_are_removed();
+    test_write_only_elimination_keeps_observable_evaluation();
     test_unused_aggregates_keep_allocations();
     test_constant_runtime_errors_survive_optimization();
     test_record_field_initializers();
