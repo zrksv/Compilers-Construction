@@ -1,0 +1,17 @@
+routine note() : integer is
+    print 7
+    return 0
+end
+
+routine main() is
+    var unused is 2 + 3
+    unused := 8
+    var initialized_by_call is note()
+    if 2 < 3 then
+        print 2 + 3 * 4
+    else
+        print 90
+    end
+    return
+    print 99
+end
