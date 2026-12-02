@@ -2,6 +2,7 @@
 #include "Dispatcher.hpp"
 #include "Services.hpp"
 #include "Diagnostics.hpp"
+#include "RuleBase.hpp"
 #include "SemanticModel.hpp"
 #include "symbols/Scope.hpp"
 #include "types/TypeCompatibility.hpp"
@@ -57,7 +58,7 @@ const RoutineSymbol* CallChecker::check(const AstNode* call,
                                           param_type->to_string() + ", got " + arg_type->to_string());
         } else if (arguments[i]) {
             ConversionKind kind = TypeCompatibility::conversion(param_type, arg_type);
-            m_services.model.set_conversion(arguments[i].get(), kind);
+            RuleBase::record_conversion(m_services, *arguments[i], kind);
         }
     }
 

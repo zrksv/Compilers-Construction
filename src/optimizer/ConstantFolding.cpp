@@ -12,6 +12,12 @@ bool ConstantFolder::run(Program* program) {
 std::unique_ptr<Expression> ConstantFolder::optimize_expr(std::unique_ptr<Expression> expr) {
     if (!expr || optimizer_utils::is_literal(expr.get())) return expr;
 
+    // Keep dynamic boolean conversions valid if the optimized AST is analyzed again.
+    if (m_model.conversion_of(expr.get()) == ConversionKind::IntegerToBoolean &&
+        ConstantEvaluator::evaluate(expr.get()).kind != ConstantKind::Integer) {
+        return expr;
+    }
+
     optimize_children(expr.get());
 
     std::unique_ptr<Expression> replacement;

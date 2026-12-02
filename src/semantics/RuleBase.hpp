@@ -23,6 +23,7 @@ public:
     }
 
     bool convert(const TypeRef& target, const TypeRef& source, Expression* value_expr = nullptr, const Location& loc = {});
+    static bool record_conversion(Services& services, const Expression& expression, ConversionKind kind);
 };
 
 template<typename NodeT>

@@ -1510,28 +1510,36 @@ void test_strict_int_to_bool() {
     end
 end)");
 
-    expect_valid(R"(routine main() is
+    expect_error_at(R"(routine main() is
     var b : boolean is 2
-end)");
+end)", 2);
 
-    expect_valid(R"(routine main() is
+    expect_error_at(R"(routine main() is
     var b : boolean is -1
-end)");
+end)", 2);
 
-    expect_valid(R"(routine main() is
-    var b : boolean
-    b := 5
-end)");
+    expect_error_at(R"(routine main() is
+    var age : boolean
+    age := 43
+    print age
+end)", 3);
 
-    expect_valid(R"(routine main() is
+    expect_error_at(R"(routine main() is
     if 2 then
     end
-end)");
+end)", 2);
+
+    expect_error_at(R"(routine test(b : boolean) is
+end
+routine main() is
+    test(1 + 1)
+end)", 4);
 
     expect_valid(R"(routine test(b : boolean) is
 end
-routine main() is
-    test(2)
+routine main(n : integer) is
+    var b : boolean is n
+    test(n)
 end)");
 
     std::cout << "[PASS] test_strict_int_to_bool\n";
