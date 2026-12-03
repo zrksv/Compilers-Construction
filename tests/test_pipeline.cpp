@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <chrono>
 #include <exception>
 #include <filesystem>
@@ -134,12 +133,27 @@ int main(int argc, char** argv) {
         }
         samples.emplace_back(resolve_path(name.string()));
     } else {
+        /*
         for (const auto& entry : fs::directory_iterator(find_tests_dir() / "samples")) {
             if (entry.is_regular_file() && entry.path().extension() == ".imp") {
                 samples.push_back(entry.path());
             }
         }
         std::sort(samples.begin(), samples.end());
+        */
+        // Run the presentation samples in demo order by default.
+        samples = {
+            resolve_path("03_expressions.imp"),
+            resolve_path("04_types_and_casting.imp"),
+            resolve_path("08_for_loop.imp"),
+            resolve_path("16_records.imp"),
+            resolve_path("20_array_of_array.imp"),
+            resolve_path("15_graph_dfs.imp"),
+            resolve_path("17_array_return.imp"),
+            resolve_path("22_syntax_error_recovery.imp"),
+            resolve_path("27_semantic_scopes_readonly.imp"),
+            resolve_path("30_optimization_passes.imp"),
+        };
     }
 
     const std::string routine = argc > 2 ? argv[2] : "main";
